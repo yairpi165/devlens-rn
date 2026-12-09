@@ -88,7 +88,7 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 | D-3 | A "Connect AI assistant" screen that writes MCP config for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code (Copilot), Codex, Gemini CLI and Zed, plus a copyable Streamable HTTP URL | P0  |
 | D-4 | Device list with approval prompts (F-2) and per-device sessions                                                                                                                             | P0  |
 | D-5 | Onboarding screen that detects no connected app and shows the setup snippet for the detected project type                                                                                   | P1  |
-| D-6 | Signed, notarized macOS build and signed Windows build, with auto-update                                                                                                                    | P0  |
+| D-6 | Signed, notarized macOS build with auto-update. Windows ships unsigned with SmartScreen instructions                                                                                        | P0  |
 | D-7 | Dark and light themes                                                                                                                                                                       | P2  |
 
 ### 6.3 Stack-agnostic core (Phase 2)
@@ -172,7 +172,7 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 | 2026-12-09 | iOS perf via `xctrace` (simulator and device) in V-7                                                                                                                        |
 | 2026-12-09 | Minimum React Native version: 0.76                                                                                                                                          |
 | 2026-12-09 | Expo Go: JS-only adapters supported, native adapters need a dev client                                                                                                      |
-| 2026-12-09 | Desktop v1.0 ships on macOS, Windows and Linux. macOS is signed and notarized (Apple Developer account available)                                                           |
+| 2026-12-09 | Desktop v1.0 ships on macOS, Windows and Linux. macOS is signed and notarized (Apple Developer account available). Windows is unsigned in v1.0                              |
 | 2026-12-09 | Security: localhost auto-approve, LAN devices need one-click approval, dashboard is localhost-only with a session token                                                     |
 | 2026-12-09 | Verify loop driver: in-app driver (navigate, deep link, dispatch, scenarios) plus a manual fallback. No external UI driver in v1                                            |
 | 2026-12-09 | AI clients: MCP over stdio and Streamable HTTP, with config presets for all common clients                                                                                  |

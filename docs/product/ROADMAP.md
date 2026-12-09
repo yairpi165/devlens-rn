@@ -49,7 +49,7 @@ Exit criteria: all F-\* P0 requirements met, `npm i -g rn-devlens` works on a cl
 ## Phase 1: Desktop app and UI
 
 Goal: one installable desktop app with a dashboard that looks professional and is built around the generic data model. Until Phase 2, today's data is mapped into the new model by an adapter layer in the dashboard.
-Exit criteria: D-1 to D-4 met, signed macOS and Windows builds and a Linux build launch the server, and an existing app connects to it.
+Exit criteria: D-1 to D-4 met, a signed macOS build plus Windows and Linux builds launch the server, and an existing app connects to it.
 
 | ID    | Task                                                                                                                                             | Req | Depends on   | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --- | ------------ | ------ |
@@ -71,7 +71,7 @@ Exit criteria: D-1 to D-4 met, signed macOS and Windows builds and a Linux build
 | P1-16 | "Connect AI assistant" screen: client list and config writers for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, Codex, Gemini CLI, Zed | D-3 | P1-04, P1-15 | todo   |
 | P1-17 | Onboarding empty state: detect no app connected, show the setup snippet                                                                          | D-5 | P1-04        | todo   |
 | P1-18 | macOS packaging: electron-builder, signing and notarization, auto-update channel                                                                 | D-6 | P1-13        | todo   |
-| P1-19 | Windows (signed) and Linux (AppImage, deb) builds in CI                                                                                          | D-1 | P1-18        | todo   |
+| P1-19 | Windows (unsigned, with SmartScreen instructions) and Linux (AppImage, deb) builds in CI                                                         | D-1 | P1-18        | todo   |
 
 ## Phase 2: Stack-agnostic core (provisional)
 
