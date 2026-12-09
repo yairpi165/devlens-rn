@@ -30,7 +30,7 @@ Exit criteria:
 | ID                     | Task                                                                                                                                        | Req        | Depends on          | Status |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- | ------ |
 | **Setup**              |                                                                                                                                             |            |                     |        |
-| P0-01                  | GitHub Actions CI: lint, type check and tests on every PR                                                                                   | F-18       | –                   | todo   |
+| P0-01                  | GitHub Actions CI: lint, type check and tests on every PR                                                                                   | F-18       | –                   | design |
 | P0-02                  | Rename packages and imports to `rn-witness*` (package names, imports, tsconfig paths, jest maps, Vite alias, lockfile)                      | F-15       | P0-01               | todo   |
 | P0-03                  | Rename the CLI binary to `witness`, env vars to `WITNESS_*`, and log prefixes and user-facing strings                                       | F-15       | P0-02               | todo   |
 | P0-04                  | Data dir `~/.witness`, with a one-time migration from `~/.rn-devlens`                                                                       | F-15       | P0-03               | todo   |
