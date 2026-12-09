@@ -2,7 +2,7 @@
 
 Every roadmap task gets a design doc **before any code is written**. The doc is written just before the task starts, reviewed and approved by the owner, then implemented exactly as written. If the implementation needs to differ, update the doc first.
 
-- File: `docs/design/<task-id>-<short-slug>.md`, e.g. `P0-07-redact-headers.md`
+- File: `docs/design/<task-id>-<slug>.md`, e.g. `P0-20-redact-headers.md`
 - The person (or agent) implementing the task must be able to do it from this doc alone, without re-reading the conversation that produced it.
 - Keep it short. Most tasks need one page.
 
@@ -11,11 +11,11 @@ Every roadmap task gets a design doc **before any code is written**. The doc is 
 ```markdown
 # <Task ID>: <Title>
 
-|              |                                 |
-| ------------ | ------------------------------- |
-| Requirements | <PRD IDs, e.g. F-3>             |
-| Depends on   | <task IDs or –>                 |
-| Status       | design / approved / implemented |
+|              |                          |
+| ------------ | ------------------------ |
+| Requirements | <PRD IDs, e.g. F-3>      |
+| Depends on   | <task IDs or –>          |
+| Status       | design / approved / done |
 
 ## Goal
 

@@ -1,20 +1,20 @@
-# P0-01: Reject unknown WebSocket paths
+# P0-09: Reject unknown WebSocket paths
 
-|              |        |
-| ------------ | ------ |
-| Requirements | F-1    |
-| Depends on   | –      |
-| Status       | design |
+|              |                                                          |
+| ------------ | -------------------------------------------------------- |
+| Requirements | F-1                                                      |
+| Depends on   | P0-08 (DevLensServer split), P0-02 (package rename)      |
+| Status       | design (file references are refreshed after P0-08 lands) |
 
 ## Goal
 
-The server accepts WebSocket upgrades only on `/bridge` and `/dashboard`. Any other path is refused during the HTTP handshake with `404`, before a socket exists. This task also adds the hook that P0-02 (localhost and Origin check), P0-03 (session token) and P0-04 (device approval) will extend.
+The server accepts WebSocket upgrades only on `/bridge` and `/dashboard`. Any other path is refused during the HTTP handshake with `404`, before a socket exists. This task also adds the hook that P0-10 (loopback only), P0-11 (Origin check), P0-14 (session token) and P0-17 (device approval) will extend.
 
 ## Current behaviour
 
 - `packages/server/src/ws/DevLensServer.ts:44` creates `new WebSocketServer({ server: httpServer })`, which accepts every upgrade on every path.
 - `DevLensServer.ts:64-70` compares `req.url` to `'/bridge'` with exact string equality. **Anything else becomes a dashboard**, including `/`, `/foo` and the Vite HMR socket. A dashboard socket immediately receives the full session (`sendDashboardInit`: actions, requests with headers, state, snapshot with encrypted MMKV) and can send `request_snapshot`.
-- Exact matching on `req.url` also means `/bridge?x=1` is treated as a dashboard. P0-03 will need query strings, so this has to change now.
+- Exact matching on `req.url` also means `/bridge?x=1` is treated as a dashboard. P0-14 will need query strings, so this has to change now.
 
 Clients and their paths (all valid after this task):
 
@@ -33,8 +33,8 @@ Route resolution moves into a pure function. `WebSocketServer` gets a `verifyCli
 
 Alternatives considered:
 
-- _Close with code 1008 inside the `connection` handler._ Rejected: the handshake has already succeeded, and the socket briefly exists. It also gives P0-02/P0-03 no pre-handshake place to reject.
-- _`noServer: true` plus a manual `httpServer.on('upgrade')` handler._ This gives the most control, but it rewrites the server construction and every unit-test mock of `WebSocketServer`. `verifyClient` gives the same result (an HTTP status before the handshake) with a small change. We can revisit this if P0-04 needs async approval that `verifyClient` cannot express. `verifyClient` does support async callbacks, so that is not expected.
+- _Close with code 1008 inside the `connection` handler._ Rejected: the handshake has already succeeded, and the socket briefly exists. It also gives P0-10, P0-11 and P0-14 no pre-handshake place to reject.
+- _`noServer: true` plus a manual `httpServer.on('upgrade')` handler._ This gives the most control, but it rewrites the server construction and every unit-test mock of `WebSocketServer`. `verifyClient` gives the same result (an HTTP status before the handshake) with a small change. We can revisit this if P0-17 needs async approval that `verifyClient` cannot express. `verifyClient` does support async callbacks, so that is not expected.
 
 ### Interfaces
 
@@ -59,7 +59,7 @@ export type WsRoute = 'bridge' | 'dashboard'
 Constants in `packages/server/src/ws/constants.ts`:
 
 ```ts
-import { BRIDGE_WS_PATH, DASHBOARD_WS_PATH } from 'rn-devlens-shared'
+import { BRIDGE_WS_PATH, DASHBOARD_WS_PATH } from 'rn-witness-shared'
 export const BRIDGE_PATH = BRIDGE_WS_PATH // existing
 export const DASHBOARD_PATH = DASHBOARD_WS_PATH // new
 export const UNKNOWN_PATH_STATUS = 404 // new
@@ -82,7 +82,9 @@ this.wss = new WebSocketServer({
   server: httpServer,
   verifyClient: (info, done) => {
     if (resolveWsRoute(info.req.url) === null) {
-      console.error(`${LOG_PREFIX} Rejected WebSocket upgrade on unknown path: ${info.req.url}`)
+      console.error(
+        `${LOG_PREFIX} Rejected WebSocket upgrade on unknown path: ${safeUrl(info.req.url)}`,
+      )
       done(false, UNKNOWN_PATH_STATUS, 'Not Found')
       return
     }
@@ -100,11 +102,11 @@ else if (route === 'dashboard') this.handleDashboardConnection(ws)
 else ws.close(1008, 'Unknown path') // defensive: verifyClient should have refused it
 ```
 
-Log the path with `JSON.stringify(url).slice(0, 200)` so a hostile URL cannot inject control characters or flood the log.
+Log the path through a small `safeUrl(url)` helper in `routes.ts` that returns `JSON.stringify(url ?? '').slice(0, 200)` so a hostile URL cannot inject control characters or flood the log.
 
 ### Dev mode (Vite HMR)
 
-When `yarn dev` runs, the server proxies dashboard HTTP to Vite on 8767 (`server/src/dashboard/serve.ts:66-80`). If the browser loads the dashboard from 8766, Vite's HMR client may try to open its WebSocket on 8766 at `/`. Today that socket silently becomes a fake "dashboard". After this task it is refused, so HMR would break. Fix: in `packages/dashboard/vite.config.ts` set `server.hmr.clientPort: 8767`, so HMR always goes straight to Vite. Step 6 verifies this by hand.
+When `yarn dev` runs, the server proxies dashboard HTTP to Vite on 8767 (`server/src/dashboard/serve.ts:66-80`). Vite's HMR client then opens `ws://localhost:8766/?token=…` (`node_modules/vite/dist/client/client.mjs:500`). Today `ws` accepts that socket as a fake dashboard, so HMR on 8766 is already broken. After this task the upgrade gets 404, and Vite falls back to a direct connection to 8767 (`client.mjs:507-531`), so HMR starts working. Setting `server.hmr.clientPort: 8767` in `packages/dashboard/vite.config.ts` skips the failed first attempt and the console warning. Step 6 checks this by hand.
 
 ## Files
 
@@ -146,21 +148,22 @@ When `yarn dev` runs, the server proxies dashboard HTTP to Vite on 8767 (`server
 
 ## Acceptance criteria
 
-- [ ] An upgrade to any path other than `/bridge` or `/dashboard` (with an optional trailing slash and query string) gets HTTP 404, and no socket is created.
+- [ ] An upgrade to any path other than `/bridge` or `/dashboard` (with an optional trailing slash and query string) gets HTTP 404, and no socket is created (`devlens.wss.clients.size` is unchanged).
 - [ ] A rejected upgrade never receives `init` or any session data.
 - [ ] `/bridge?…` is treated as a bridge connection.
 - [ ] Bridge, dashboard and MCP remote client connect exactly as before (all existing tests pass unchanged).
 - [ ] `yarn dev` hot reload still works (manual check, step 6).
-- [ ] New code follows the repo rules: types in `types.ts`, constants in `constants.ts`, files under 200 lines.
+- [ ] New code follows the repo rules: types in `types.ts`, constants in `constants.ts`, new files under 200 lines, and no file this task touches grows past 200 lines (P0-08 has already split `DevLensServer.ts`).
 
 ## Out of scope
 
-- Localhost-only dashboard and the Origin check (P0-02).
-- Session token (P0-03).
-- Bridge LAN approval (P0-04).
+- Loopback-only server and the Host check (P0-10).
+- Origin check (P0-11).
+- Session token (P0-14).
+- Bridge LAN approval (P0-17).
 - Changing which interfaces the HTTP server binds to.
 
 ## Risks / open questions
 
-- **Vite HMR path is unverified.** It depends on how the Vite client resolves its socket host behind the proxy. Step 6 confirms the fix. If HMR used a path we did not expect, add it to neither route and keep the `clientPort` fix.
-- `verifyClient` is a legacy-style hook in `ws`. It is still supported in ws v8 (the version in use). If P0-02 to P0-04 outgrow it, switch to `noServer` plus an `upgrade` handler in that task, behind the same `resolveWsRoute`.
+- **Vite fallback is read from the Vite client source, not run.** Step 6 confirms it.
+- `verifyClient` is a legacy-style hook in `ws`. It is still supported in ws v8 (the version in use). If P0-10 to P0-17 outgrow it, switch to `noServer` plus an `upgrade` handler in that task, behind the same `resolveWsRoute`.
