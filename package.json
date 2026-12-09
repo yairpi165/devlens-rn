@@ -1,0 +1,69 @@
+{
+  "name": "rn-devlens-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "yarn build:bridge && yarn build:shared && yarn build:dashboard && yarn build:mcp && yarn build:server",
+    "build:bridge": "yarn workspace rn-devlens-bridge build:pkg",
+    "build:shared": "yarn workspace rn-devlens-shared build:pkg",
+    "build:dashboard": "yarn workspace rn-devlens-dashboard build:pkg",
+    "build:mcp": "yarn workspace rn-devlens-mcp build:pkg",
+    "build:server": "yarn workspace rn-devlens build:pkg",
+    "dev": "concurrently -n dashboard,server -c cyan,green \"yarn workspace rn-devlens-dashboard dev\" \"DEVLENS_DEV=1 yarn workspace rn-devlens dev\"",
+    "clean": "rm -rf packages/*/dist packages/server/public",
+    "lint": "eslint 'packages/**/*.{ts,tsx}'",
+    "lint:fix": "eslint 'packages/**/*.{ts,tsx}' --fix",
+    "format": "prettier --write 'packages/**/*.{ts,tsx,json,css}'",
+    "format:check": "prettier --check 'packages/**/*.{ts,tsx,json,css}'",
+    "tsc": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --passWithNoTests",
+    "test:ci": "jest --coverage --coverageDirectory=output/coverage --coverageReporters=html --coverageReporters=cobertura --silent",
+    "lint-staged": "lint-staged"
+  },
+  "lint-staged": {
+    "*.{js,ts,jsx,tsx}": [
+      "prettier --write",
+      "eslint --fix --config eslint.staged.config.mjs"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "packageManager": "yarn@4.11.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@swc/core": "^1.15.21",
+    "@swc/jest": "^0.2.39",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/react-hooks": "^8.0.1",
+    "@types/jest": "^30.0.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-formatter-checkstyle": "^9.0.1",
+    "eslint-plugin-jsdoc": "^62.8.0",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "globals": "^17.4.0",
+    "jest": "^30.3.0",
+    "jest-environment-jsdom": "^30.3.0",
+    "jest-html-reporter": "^4.3.0",
+    "jest-junit": "^16.0.0",
+    "lefthook": "^2.1.4",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.1",
+    "ts-jest": "^29.4.6",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.57.2"
+  }
+}

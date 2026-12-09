@@ -1,0 +1,28 @@
+{
+  "name": "rn-devlens-bridge",
+  "version": "0.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "lint": "yarn run -T lint",
+    "tsc": "yarn run -T tsc",
+    "test:ci": "yarn run -T test:ci",
+    "build": "yarn run -T build",
+    "build:pkg": "tsc",
+    "dev": "tsc --watch"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.70",
+    "redux": ">=4.0.0",
+    "redux-saga": ">=1.0.0"
+  },
+  "devDependencies": {
+    "@types/react-native": "^0.73.0",
+    "redux": "^4.2.0",
+    "redux-saga": "^1.3.0",
+    "typescript": "^5.4.0"
+  }
+}

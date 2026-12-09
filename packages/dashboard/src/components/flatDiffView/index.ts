@@ -1,0 +1,1 @@
+export { FlatDiffView } from './FlatDiffView'

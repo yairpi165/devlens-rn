@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.yarn/install-state.gz
+data/
+packages/server/public/
+*.tsbuildinfo
+.DS_Store
+
+# output
+output/
+coverage
+
+# claude
+.claude/settings.local.json
+.vscode
+.serena
+docs

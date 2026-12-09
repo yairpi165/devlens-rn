@@ -1,0 +1,20 @@
+{
+  "name": "rn-devlens-shared",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "lint": "yarn run -T lint",
+    "tsc": "yarn run -T tsc",
+    "test:ci": "yarn run -T test:ci",
+    "build": "yarn run -T build",
+    "build:pkg": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}
