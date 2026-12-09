@@ -1,10 +1,10 @@
 # P0-01: CI on GitHub Actions
 
-|              |        |
-| ------------ | ------ |
-| Requirements | F-18   |
-| Depends on   | –      |
-| Status       | design |
+|              |          |
+| ------------ | -------- |
+| Requirements | F-18     |
+| Depends on   | –        |
+| Status       | approved |
 
 ## Goal
 
@@ -72,15 +72,18 @@ jobs:
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@<pinned-sha> # v4
-      - uses: actions/setup-node@<pinned-sha> # v4
+      - uses: actions/checkout@<pinned-sha> # v7
+      - uses: actions/setup-node@<pinned-sha> # v7
         with:
           node-version: ${{ matrix.node }}
+          package-manager-cache: false
       - run: corepack enable
+      - id: yarn-cache
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
       - name: Cache Yarn
-        uses: actions/cache@<pinned-sha> # v4
+        uses: actions/cache@<pinned-sha> # v6
         with:
-          path: .yarn/cache
+          path: ${{ steps.yarn-cache.outputs.dir }}
           key: yarn-${{ runner.os }}-${{ matrix.node }}-${{ hashFiles('yarn.lock') }}
           restore-keys: yarn-${{ runner.os }}-${{ matrix.node }}-
       - run: yarn install --immutable
@@ -91,7 +94,7 @@ jobs:
       - run: yarn build
       - name: Upload test reports
         if: always() && matrix.node == 24
-        uses: actions/upload-artifact@<pinned-sha> # v4
+        uses: actions/upload-artifact@<pinned-sha> # v7
         with:
           name: test-reports
           path: output/
@@ -101,7 +104,7 @@ jobs:
 Details:
 
 - **Pinned action SHAs.** Each `uses:` is pinned to a full commit SHA with the version in a comment, a supply-chain safeguard for a public repo. The implementer looks up the current SHA of each tag when writing the file.
-- **Corepack before install.** `corepack enable` makes `yarn` resolve to 4.11.0 from `packageManager`. `setup-node`'s built-in `cache: yarn` runs before Corepack and calls the wrong Yarn, so it is not used. The Yarn cache folder is cached by hand.
+- **Corepack before install.** `corepack enable` makes `yarn` resolve to 4.11.0 from `packageManager`. `setup-node`'s built-in caching runs before Corepack and calls the wrong Yarn, so it is turned off (`package-manager-cache: false`). The Yarn cache folder is cached by hand. Yarn 4 uses a global cache by default, so the path comes from `yarn config get cacheFolder` instead of being hard-coded.
 - **`test:ci` instead of `test`.** It writes coverage and JUnit to `output/`, which are uploaded once (Node 24) for debugging. `output/` is already in `.gitignore`.
 - **`permissions: contents: read`.** Least privilege. Nothing in this workflow writes to the repo.
 - **`concurrency`.** A new push to the same branch cancels the run that is still going.
@@ -128,7 +131,7 @@ P0-02/P0-03 do not touch the repo URL. When the owner renames the GitHub repo, G
 
 ## Steps
 
-1. Look up the current commit SHAs for `actions/checkout@v4`, `actions/setup-node@v4`, `actions/cache@v4`, `actions/upload-artifact@v4`.
+1. Look up the commit SHAs of the latest releases of `actions/checkout`, `actions/setup-node`, `actions/cache`, `actions/upload-artifact` (on 2026-12-09: v7.0.1, v7.2.0, v6.1.0, v7.0.2).
 2. Write `.github/workflows/ci.yml`.
 3. Run the same command sequence locally in a fresh clone on Node 22 and on Node 24 (`npx -y node@22`, or nvm), to catch version problems before pushing.
 4. Update `engines.node`.

@@ -270,6 +270,8 @@ yarn test                     # Run all 724 tests (~8s)
 yarn test:ci                  # Coverage + reporters to output/
 ```
 
+**CI**: GitHub Actions (`.github/workflows/ci.yml`) runs on every PR and push to `main`, on Node 22 and 24: `yarn install --immutable`, `yarn lint`, `yarn format:check`, `yarn tsc`, `yarn test:ci`, `yarn build`. Test reports are uploaded as an artifact.
+
 **Stack**: Jest for all packages (`ts-jest` for bridge/shared/mcp/server, `@swc/jest` for dashboard)
 
 **Output** (`output/`):

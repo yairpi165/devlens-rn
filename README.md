@@ -1,5 +1,7 @@
 # RN DevLens
 
+[![CI](https://github.com/yairpi165/devlens-rn/actions/workflows/ci.yml/badge.svg)](https://github.com/yairpi165/devlens-rn/actions/workflows/ci.yml)
+
 Real-time debugging toolkit for React Native apps. Replaces Reactotron with a purpose-built solution that includes a web dashboard, MCP integration for AI-assisted debugging, and full Redux/Network/Navigation/MMKV/Analytics observability.
 
 ## Architecture
