@@ -19,6 +19,9 @@ The headline feature is the **verify loop**: an AI assistant changes code, drive
 2. **Debugging tools are split up.** Since Flipper was deprecated, RN developers combine RN DevTools for network and profiling, Reactotron for Redux, a separate storage viewer and `adb logcat` in a terminal. In the State of React Native 2024 survey, 70% of developers relied mostly on `console.log` and 54% asked for better debugging.
 3. **Existing tools assume one stack.** Most tools support Redux and MMKV/AsyncStorage well and everything else poorly or not at all. Expo Router, Zustand and Jotai users are left with partial coverage.
 4. **Setup is high friction.** Each tool needs its own install, config and wiring code.
+5. **The tools slow the app down.** Debug tools serialize large state trees, deep-clone navigation state and duplicate network capture on the JS thread. Developers end up unsure whether a slowdown comes from their app or from the tool, and test with the tool turned off to be sure. _(First-hand experience of the product owner as an RN developer.)_
+6. **The UIs are read-only and hard to read.** Developers can look at state, storage and navigation but cannot act on them: no jumping to a screen, no editing a value, no adding or removing a storage key. Layouts are dense and hard to scan.
+7. **RN DevTools lives in a separate window.** Breakpoints, the component tree and the profiler are in RN DevTools, and everything else is in other tools.
 
 ## 3. Target users
 
@@ -38,12 +41,15 @@ The headline feature is the **verify loop**: an AI assistant changes code, drive
 - **G4. Assistant-neutral.** Standard MCP over stdio and Streamable HTTP, with one-click config for common clients.
 - **G5. Never harm the app.** The bridge never crashes or slows the host app noticeably, and it compiles to a no-op in production.
 - **G6. Secure by default.** No runtime data leaves the developer's machine or reaches unapproved devices.
+- **G7. Measurably low overhead.** The bridge has a published overhead budget, enforced in CI, and the app shows its own measured overhead to the developer.
+- **G8. Interactive, not read-only.** From the UI the developer can navigate to a screen, edit state, dispatch actions and change storage. The AI uses the same controls through MCP.
+- **G9. Everything in one window.** React Native DevTools (breakpoints, components, profiler, memory) is embedded in the desktop app next to the other screens.
 
 ### Non-goals
 
 - Production monitoring or crash reporting (Sentry, Expo Observe cover this).
 - A UI test framework with real taps and gestures. External drivers may plug in later as an optional collector.
-- Replacing React Native DevTools for JS breakpoints, the component tree or the memory profiler.
+- Re-implementing React Native DevTools features (debugger, component tree, profiler, memory). They are embedded as-is (G9, D-8).
 - Cloud sync or team accounts.
 - Web or non-RN targets.
 
@@ -79,6 +85,18 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 | F-9  | The protocol has a version handshake that warns on mismatch                                                                                        | P0  |
 | F-10 | The MCP server reconnects to the DevLens server indefinitely                                                                                       | P1  |
 
+### 6.1a Performance (Phases 0 and 2)
+
+| ID   | Requirement                                                                                                                                                       | P   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| PF-1 | Overhead budget: median added cost per state change under 1 ms and under 2% of JS thread time in the benchmark app; network capture adds under 0.5 ms per request | P0  |
+| PF-2 | Benchmark harness in CI that measures PF-1 on every PR and fails when the budget is exceeded                                                                      | P0  |
+| PF-3 | The bridge reports its own overhead (time spent in Witness code, bytes sent) and the UI shows it                                                                  | P0  |
+| PF-4 | No periodic full-state sync. State is sent as diffs, and full state only on request or reconnect                                                                  | P0  |
+| PF-5 | Streams are subscription-based: the bridge sends a data type only while a dashboard screen or MCP tool needs it                                                   | P1  |
+| PF-6 | Pause and resume capture from the UI, without disconnecting                                                                                                       | P1  |
+| PF-7 | Heavy work (serialization, diffing) is deferred off the interaction path (batched, idle-time)                                                                     | P1  |
+
 ### 6.2 Desktop app and UI (Phase 1)
 
 | ID  | Requirement                                                                                                                                                                                 | P   |
@@ -90,28 +108,32 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 | D-5 | Onboarding screen that detects no connected app and shows the setup snippet for the detected project type                                                                                   | P1  |
 | D-6 | Signed, notarized macOS build with auto-update. Windows ships unsigned with SmartScreen instructions                                                                                        | P0  |
 | D-7 | Dark and light themes                                                                                                                                                                       | P2  |
+| D-8 | Embedded React Native DevTools: the desktop app discovers debug targets through Metro and shows the official DevTools frontend as a screen                                                  | P0  |
+| D-9 | UI clarity standard: every screen passes a usability review (clear hierarchy, readable at a glance, empty and error states, keyboard navigation)                                            | P0  |
 
 ### 6.3 Stack-agnostic core (Phase 2)
 
-| ID   | Requirement                                                                                                                     | P   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------- | --- |
-| C-1  | `StateAdapter` interface (subscribe, getState, optional event names, optional dispatch)                                         | P0  |
-| C-2  | `NavigationAdapter` interface (current route, route tree, navigate, history events)                                             | P0  |
-| C-3  | `StorageAdapter` interface (async list keys, read, optional write, optional watch) with any number of named stores              | P0  |
-| C-4  | `HostCollector` interface for data collected on the developer's machine (native logs, perf)                                     | P0  |
-| C-5  | Protocol v2: generic state sources, named storage stores and collector streams replace Redux/MMKV-specific shapes               | P0  |
-| C-6  | First-party adapters: Redux (with optional saga), Zustand, React Navigation, Expo Router, MMKV, AsyncStorage, expo-secure-store | P0  |
-| C-7  | Native log collector: Android `adb logcat`, iOS simulator `simctl log stream`                                                   | P0  |
-| C-8  | Expo support: works in dev client builds. Expo Go works for JS-only adapters. Documented host detection for tunnel/LAN          | P0  |
-| C-9  | No required peer dependencies other than `react-native`. Adapters import their libraries lazily or ship as subpath exports      | P0  |
-| C-10 | Configurable diff volatility patterns (RTK Query patterns become a preset)                                                      | P1  |
-| C-11 | Additional adapters: TanStack Query, Jotai, MobX, Wix react-native-navigation, expo-sqlite, iOS physical device logs            | P2  |
+| ID   | Requirement                                                                                                                                                                       | P   |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| C-1  | `StateAdapter` interface (subscribe, getState, optional event names, write: dispatch or set at path where the library supports it)                                                | P0  |
+| C-2  | `NavigationAdapter` interface (current route, route tree, navigate, history events)                                                                                               | P0  |
+| C-3  | `StorageAdapter` interface (async list keys, read, write, delete, optional watch) with any number of named stores                                                                 | P0  |
+| C-4  | `HostCollector` interface for data collected on the developer's machine (native logs, perf)                                                                                       | P0  |
+| C-5  | Protocol v2: generic state sources, named storage stores and collector streams replace Redux/MMKV-specific shapes                                                                 | P0  |
+| C-6  | First-party adapters: Redux (with optional saga), Zustand, React Navigation, Expo Router, MMKV, AsyncStorage, expo-secure-store                                                   | P0  |
+| C-7  | Native log collector: Android `adb logcat`, iOS simulator `simctl log stream`                                                                                                     | P0  |
+| C-8  | Expo support: works in dev client builds. Expo Go works for JS-only adapters. Documented host detection for tunnel/LAN                                                            | P0  |
+| C-9  | No required peer dependencies other than `react-native`. Adapters import their libraries lazily or ship as subpath exports                                                        | P0  |
+| C-10 | Configurable diff volatility patterns (RTK Query patterns become a preset)                                                                                                        | P1  |
+| C-11 | Additional adapters: TanStack Query, Jotai, MobX, Wix react-native-navigation, expo-sqlite, iOS physical device logs                                                              | P2  |
+| C-12 | Interactive controls in the UI: navigate to a route, edit a state value, dispatch an action, add, edit or delete a storage key. Each write is confirmed and shown in the timeline | P0  |
+| C-13 | Driver protocol: one command set (navigate, open_url, dispatch, set_state, storage_write, storage_delete) used by both the UI (C-12) and MCP (V-1)                                | P0  |
 
 ### 6.4 Verify loop (Phase 3)
 
 | ID  | Requirement                                                                                                                         | P   |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------- | --- |
-| V-1 | In-app driver: the agent can navigate, open deep links and dispatch actions through the adapters                                    | P0  |
+| V-1 | MCP access to the driver (C-13): the agent can navigate, open deep links, dispatch and write state or storage                       | P0  |
 | V-2 | Scenario API: `devlens.scenario(name, fn)` registers named flows that an agent can list and run                                     | P0  |
 | V-3 | Baselines cover state, storage, navigation, network summary and analytics events, with volatility filtering                         | P0  |
 | V-4 | MCP tools: `list_scenarios`, `run_scenario`, `save_baseline`, `verify_against_baseline` returning a structured pass/fail with diffs | P0  |
@@ -132,7 +154,9 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 ## 7. User experience principles
 
 - **Zero config by default.** `connectDevTools()` with no arguments must connect and capture console and network. Each adapter is one line.
-- **One place.** Every data type is reachable from the same window and the same MCP server.
+- **One place.** Every data type is reachable from the same window and the same MCP server. RN DevTools included.
+- **Act, don't just look.** Anything the UI shows can be changed from the UI where the library allows it.
+- **Prove it's cheap.** The tool shows its own cost.
 - **Data stays local.** Nothing leaves the developer's machine unless an AI client the developer configured asks for it.
 
 ## 8. Technical constraints
@@ -152,6 +176,7 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 | Time from install to first captured event   | under 5 minutes, measured in a fresh Expo app                                    |
 | Verify loop demo                            | One public video where an agent fixes a bug and verifies it with no human clicks |
 | Stack coverage                              | Every P0 adapter has an example app in CI                                        |
+| Bridge overhead                             | Within the PF-1 budget on every release, with numbers published in the README    |
 
 ## 10. Risks
 
