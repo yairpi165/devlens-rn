@@ -15,3 +15,5 @@ coverage
 .vscode
 .serena
 docs
+# graphify
+graphify-out/
