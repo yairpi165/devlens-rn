@@ -1,4 +1,4 @@
-# RN DevLens: Roadmap
+# Witness: Roadmap
 
 Requirements are defined in [PRD.md](PRD.md). Each task:
 
@@ -19,34 +19,37 @@ Phases 0 and 1 are broken down in full. Tasks in phases 2–4 are provisional: t
 Goal: the existing tool is secure, correct and installable by a stranger. No new features.
 Exit criteria: all F-\* P0 requirements met, `npm i -g rn-devlens` works on a clean machine, all tests green.
 
-| ID    | Task                                                                                                                                       | Req  | Depends on | Status |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---- | ---------- | ------ |
-| P0-01 | Reject unknown WebSocket paths. Only `/bridge` and `/dashboard` are accepted                                                               | F-1  | –          | todo   |
-| P0-02 | Dashboard WebSocket: accept localhost only, plus an Origin check                                                                           | F-1  | P0-01      | todo   |
-| P0-03 | Dashboard session token: the server generates it, the dashboard sends it on connect, and the server rejects connections without it         | F-1  | P0-02      | todo   |
-| P0-04 | Bridge connection classification: localhost is auto-approved, LAN goes into a "pending approval" state (server side only)                  | F-2  | P0-01      | todo   |
-| P0-05 | Device approval protocol messages, and persistence of trusted devices in `~/.rn-devlens/trusted-devices.json`                              | F-2  | P0-04      | todo   |
-| P0-06 | Minimal approval prompt in the current dashboard (replaced in Phase 1)                                                                     | F-2  | P0-05      | todo   |
-| P0-07 | Redact sensitive headers in the bridge network plugin, with a config flag to disable                                                       | F-3  | –          | todo   |
-| P0-08 | Fetch wrapper: DevLens errors never fail or change a successful request                                                                    | F-4  | –          | todo   |
-| P0-09 | Saga monitor: wrap every callback in try/catch                                                                                             | F-4  | –          | todo   |
-| P0-10 | Redux plugin: never send a function as the action type (thunk leak)                                                                        | F-4  | –          | todo   |
-| P0-11 | Deduplicate fetch/XHR network capture so each request is recorded once                                                                     | F-5  | P0-08      | todo   |
-| P0-12 | Bound the full state, snapshot and nav state payloads with the existing truncation utilities                                               | F-6  | –          | todo   |
-| P0-13 | Bundle `shared` into `mcp` and `server` with tsup, and remove the runtime dependency on the private package                                | F-7  | –          | todo   |
-| P0-14 | Clean-machine install check: pack, install into a temp prefix and run `rn-devlens --version` in CI                                         | F-7  | P0-13      | todo   |
-| P0-15 | Configurable port: `--port` and `DEVLENS_PORT` in the server, matching config in bridge and MCP                                            | F-8  | –          | todo   |
-| P0-16 | Dashboard gets the server URL from injected config, not `window.location`                                                                  | F-8  | P0-15      | todo   |
-| P0-17 | Protocol version handshake (`protocolVersion` in the hello messages) with a mismatch warning                                               | F-9  | –          | todo   |
-| P0-18 | MCP server reports the real package version                                                                                                | F-9  | P0-13      | todo   |
-| P0-19 | MCP remote client reconnects indefinitely with backoff                                                                                     | F-10 | –          | todo   |
-| P0-20 | Rename the `get_metro_*` tools to `get_console_logs`, `get_console_errors`, `get_status`. Delete the dead `MetroReader` and `reporter.cjs` | –    | –          | todo   |
-| P0-21 | Doc drift: update CLAUDE.md, ARCHITECTURE.md and the READMEs (tool count, tabs, paths, file locations)                                     | –    | P0-20      | todo   |
+| ID    | Task                                                                                                                                                                                                            | Req  | Depends on   | Status |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------ | ------ |
+| P0-01 | Reject unknown WebSocket paths. Only `/bridge` and `/dashboard` are accepted                                                                                                                                    | F-1  | –            | todo   |
+| P0-02 | Dashboard WebSocket: accept localhost only, plus an Origin check                                                                                                                                                | F-1  | P0-01        | todo   |
+| P0-03 | Dashboard session token: the server generates it, the dashboard sends it on connect, and the server rejects connections without it                                                                              | F-1  | P0-02        | todo   |
+| P0-04 | Bridge connection classification: localhost is auto-approved, LAN goes into a "pending approval" state (server side only)                                                                                       | F-2  | P0-01        | todo   |
+| P0-05 | Device approval protocol messages, and persistence of trusted devices in `~/.rn-devlens/trusted-devices.json`                                                                                                   | F-2  | P0-04        | todo   |
+| P0-06 | Minimal approval prompt in the current dashboard (replaced in Phase 1)                                                                                                                                          | F-2  | P0-05        | todo   |
+| P0-07 | Redact sensitive headers in the bridge network plugin, with a config flag to disable                                                                                                                            | F-3  | –            | todo   |
+| P0-08 | Fetch wrapper: DevLens errors never fail or change a successful request                                                                                                                                         | F-4  | –            | todo   |
+| P0-09 | Saga monitor: wrap every callback in try/catch                                                                                                                                                                  | F-4  | –            | todo   |
+| P0-10 | Redux plugin: never send a function as the action type (thunk leak)                                                                                                                                             | F-4  | –            | todo   |
+| P0-11 | Deduplicate fetch/XHR network capture so each request is recorded once                                                                                                                                          | F-5  | P0-08        | todo   |
+| P0-12 | Bound the full state, snapshot and nav state payloads with the existing truncation utilities                                                                                                                    | F-6  | –            | todo   |
+| P0-13 | Bundle `shared` into `mcp` and `server` with tsup, and remove the runtime dependency on the private package                                                                                                     | F-7  | –            | todo   |
+| P0-14 | Clean-machine install check: pack, install into a temp prefix and run `rn-devlens --version` in CI                                                                                                              | F-7  | P0-13        | todo   |
+| P0-15 | Configurable port: `--port` and `DEVLENS_PORT` in the server, matching config in bridge and MCP                                                                                                                 | F-8  | –            | todo   |
+| P0-16 | Dashboard gets the server URL from injected config, not `window.location`                                                                                                                                       | F-8  | P0-15        | todo   |
+| P0-17 | Protocol version handshake (`protocolVersion` in the hello messages) with a mismatch warning                                                                                                                    | F-9  | –            | todo   |
+| P0-18 | MCP server reports the real package version                                                                                                                                                                     | F-9  | P0-13        | todo   |
+| P0-19 | MCP remote client reconnects indefinitely with backoff                                                                                                                                                          | F-10 | –            | todo   |
+| P0-20 | Rename the `get_metro_*` tools to `get_console_logs`, `get_console_errors`, `get_status`. Delete the dead `MetroReader` and `reporter.cjs`                                                                      | –    | –            | todo   |
+| P0-21 | Doc drift: update CLAUDE.md, ARCHITECTURE.md and the READMEs (tool count, tabs, paths, file locations)                                                                                                          | –    | P0-20        | todo   |
+| P0-22 | Rename to Witness: package names (`rn-witness`, `rn-witness-server`, `rn-witness-mcp`, private `rn-witness-shared`), CLI binary `witness`, data dir `~/.witness`, docs. GitHub repo rename is done by the owner | –    | P0-13, P0-21 | todo   |
+| P0-23 | Add MIT `LICENSE` and `license` fields in every package.json                                                                                                                                                    | –    | –            | todo   |
+| P0-24 | Raise the minimum React Native version to 0.76 (peer dep, docs)                                                                                                                                                 | –    | –            | todo   |
 
 ## Phase 1: Desktop app and UI
 
 Goal: one installable desktop app with a dashboard that looks professional and is built around the generic data model. Until Phase 2, today's data is mapped into the new model by an adapter layer in the dashboard.
-Exit criteria: D-1 to D-4 met, a signed macOS build launches the server, and an existing app connects to it.
+Exit criteria: D-1 to D-4 met, signed macOS and Windows builds and a Linux build launch the server, and an existing app connects to it.
 
 | ID    | Task                                                                                                                                             | Req | Depends on   | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --- | ------------ | ------ |
@@ -68,7 +71,7 @@ Exit criteria: D-1 to D-4 met, a signed macOS build launches the server, and an 
 | P1-16 | "Connect AI assistant" screen: client list and config writers for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, Codex, Gemini CLI, Zed | D-3 | P1-04, P1-15 | todo   |
 | P1-17 | Onboarding empty state: detect no app connected, show the setup snippet                                                                          | D-5 | P1-04        | todo   |
 | P1-18 | macOS packaging: electron-builder, signing and notarization, auto-update channel                                                                 | D-6 | P1-13        | todo   |
-| P1-19 | Windows and Linux builds in CI (unsigned at first)                                                                                               | D-1 | P1-18        | todo   |
+| P1-19 | Windows (signed) and Linux (AppImage, deb) builds in CI                                                                                          | D-1 | P1-18        | todo   |
 
 ## Phase 2: Stack-agnostic core (provisional)
 
@@ -114,6 +117,7 @@ Goal: an AI assistant verifies its own change without human clicks.
 | P3-09 | Verify panel in the dashboard: runs, diffs, pass/fail history                                                     | V-4 | P3-06, P1-04 |
 | P3-10 | HTML verification report                                                                                          | V-8 | P3-06        |
 | P3-11 | Flashlight integration collector (Android perf), with perf deltas in verify results                               | V-7 | P2-14, P3-06 |
+| P3-13 | `xctrace` perf collector for iOS simulator and device, same metrics shape as P3-11                                | V-7 | P3-11        |
 | P3-12 | End-to-end demo: example app, a seeded bug, and an agent fixing and verifying it. Recorded for README and launch  | G3  | P3-06        |
 
 ## Phase 4: Extras (provisional)
