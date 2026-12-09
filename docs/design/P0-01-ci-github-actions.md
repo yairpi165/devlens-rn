@@ -175,3 +175,7 @@ No unit tests are added.
 - **Dropping Node 18/20 support** is a product decision. It is in this doc for the owner to confirm.
 - Node 26 is the local version but is not in the matrix, because it is not an LTS line. If a contributor hits a Node 26-only problem, we add it then.
 - Pinned SHAs need updating by hand until Dependabot is set up.
+
+## Implementation notes
+
+- **Yarn hardened mode.** On public pull requests Yarn 4 turns on hardened mode and re-checks lockfile resolutions. The lockfile had `node-gyp@npm:latest → 12.2.0`, an implicit dependency Yarn adds for native builds, while npm's `latest` had moved to 13.2.0. Install failed with `YN0078 Invalid resolution` on both jobs. Fix: re-resolve the entry and pin it with `"resolutions": { "node-gyp": "13.2.0" }` in the root `package.json`, so a future npm release cannot break CI again. Bump the pin on purpose when needed.
