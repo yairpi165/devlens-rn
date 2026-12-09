@@ -235,4 +235,4 @@ Requirement IDs are referenced by roadmap tasks. Priority: **P0** must ship for 
 | 2026-12-09 | Desktop v1.0 ships on macOS, Windows and Linux. macOS is signed and notarized. Windows is unsigned in v1.0                                                                  |
 | 2026-12-09 | Workflow: a design doc per task, written just before the task and approved by the owner. No code before that                                                                |
 | 2026-12-09 | No public migration for old DevLens users beyond the data dir: the old packages were only on an internal registry                                                           |
-| 2026-12-09 | _Proposed, waiting for the owner:_ no telemetry; the npm update check stays, with an off switch                                                                             |
+| 2026-12-09 | No telemetry. The npm update check stays, with an off switch                                                                                                                |
